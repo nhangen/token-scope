@@ -100,7 +100,8 @@ describe("--providers production CLI path", () => {
         JSON.stringify({ id: "user-1", type: "user", content: `${canaries.prompt} ${canaries.header}` }),
         JSON.stringify({
           id: canaries.messageId,
-          timestamp: "2026-09-23T10:01:00.000Z",
+          // Relative to now: the default --since window is 30d, so a fixed date ages out.
+          timestamp: new Date(Date.now() - 3600_000).toISOString(),
           type: "gemini",
           content: canaries.prompt,
           thoughts: [{ subject: canaries.thought, description: canaries.thought }],
