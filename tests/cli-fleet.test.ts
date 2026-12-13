@@ -709,11 +709,15 @@ describe("--fleet degrades bad input to partial instead of failing", () => {
       { ...record, request_id: "undated", olla_request_id: "undated-1", timestamp: null },
     ].map((r) => JSON.stringify(r)).join("\n") + "\n");
 
-    const result = await runFleet({ routes: "olla-routes-empty.json", routeTelemetry: telemetry, since: "1d" });
+    const result = await runFleet({ routes: "olla-routes-empty.json", routeTelemetry: telemetry, since: "1d",
+      // --since is measured from the collection time, so pin it to the same clock as at().
+      collectedAt: new Date().toISOString(),
+    });
     expect(result.code).toBe(0);
     const report = JSON.parse(result.out);
     expect(report.untimed_excluded).toBe(1);
-    expect(report.rows.filter((row: any) => row.harness === "ollama-route")).toHaveLength(1);
+    const routeRows = report.rows.filter((row: any) => row.harness === "ollama-route");
+    expect(routeRows.map((row: any) => row.request_id)).toEqual(["olla:in-1"]);
   });
 
   it("surfaces credential-shaped TOKEN_SCOPE_PROMPT_ORIGIN_HOST as a prompt-origin partial source", async () => {
