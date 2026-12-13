@@ -716,7 +716,8 @@ describe("--fleet degrades bad input to partial instead of failing", () => {
     expect(result.code).toBe(0);
     const report = JSON.parse(result.out);
     expect(report.untimed_excluded).toBe(1);
-    expect(report.rows.filter((row: any) => row.harness === "ollama-route")).toHaveLength(1);
+    const routeRows = report.rows.filter((row: any) => row.harness === "ollama-route");
+    expect(routeRows.map((row: any) => row.request_id)).toEqual(["olla:in-1"]);
   });
 
   it("surfaces credential-shaped TOKEN_SCOPE_PROMPT_ORIGIN_HOST as a prompt-origin partial source", async () => {
